@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "verify": "tsx scripts/verify.ts",
-    "verify:asm": "tsx scripts/verify-asm.ts"
+    "verify:asm": "tsx scripts/verify-asm.ts",
+    "verify:tw": "tsx scripts/verify-tw.ts",
+    "verify:unix": "tsx scripts/verify-unix.ts"
   },
   "dependencies": {
     "@codemirror/lang-python": "^6.2.1",

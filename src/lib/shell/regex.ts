@@ -52,10 +52,12 @@ export function posix(p: string, extended: boolean, flags = ""): RegExp {
   const lit = (c: string) => (/[.*+?^${}()|[\]\\/]/.test(c) ? `\\${c}` : c);
   for (let i = 0; i < p.length; ) {
     const c = p[i];
-    const was = atStart;
+    const was: boolean = atStart;
     atStart = false;
     if (c === "[") {
       const b = bracket(p, i, "^");
+      const cls = p.slice(i).match(/^\[\^?[^\]]*\[:(\w*):\]/)?.[1];
+      if (b && cls !== undefined && !CLASSES[cls]) throw new RegexError("Invalid character class name");
       if (!b) throw new RegexError("Unmatched [, [^, [:, [., or [=");
       out += b.src;
       i = b.end;
@@ -70,7 +72,13 @@ export function posix(p: string, extended: boolean, flags = ""): RegExp {
         groups++;
         atStart = true;
       }
-      if (op === ")") groups--;
+      if (op === ")") {
+        if (extended && groups === 0) {
+          out += "\\)";
+          continue;
+        }
+        groups--;
+      }
       if (op === "|") atStart = true;
       if (op === "{") {
         const m = p.slice(i).match(/^(\d*)(,?)(\d*)(\\?\})/);

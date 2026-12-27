@@ -12,7 +12,7 @@ const lesson: TwLesson = {
     "Remove words that add nothing, and keep every fact.",
     "Choose between **active** and **passive** voice for a reason.",
     "Replace vague words with numbers, units and names, and write them consistently.",
-    "Organise a page with useful headings and **parallel** lists, and revise it in four passes.",
+    "Organize a page with useful headings and **parallel** lists, and revise it in four passes.",
   ],
   concepts: [
     {
@@ -42,7 +42,7 @@ Clear:   The client sends the token to the server. The server checks
 | perform an installation of | install |
 | a large number of | many, or the number |
 
-Watch the pattern "make a decision" or "perform an analysis". The real action is hiding in a noun. Bring back the verb: **decide**, **analyse**.`,
+Watch the pattern "make a decision" or "perform an analysis". The real action is hiding in a noun. Bring back the verb: **decide**, **analyze**.`,
       callout: { tone: "warn", text: "Do not cut facts. \"The server failed\" is shorter than \"The server failed at 03:10\", but it is not better." },
     },
     {
@@ -365,7 +365,7 @@ Your article should change their mind with clear examples. It should not sound l
       ],
       model: `**What Is Technical Writing?**
 
-Technical writing gives people the information they need to do a task, make a decision or understand how something works. If you have ever followed a lab sheet or read an error message, you have used it.
+Technical writing gives people the information they need to do a task, to choose between options, or to understand how something works. If you have ever followed a lab sheet or read an error message, you have used it.
 
 **How is it different from an essay?**
 
@@ -403,7 +403,7 @@ Choose something you know how to do, such as connecting a phone to a printer. Wr
     {
       id: "tw-02-lab2",
       title: "Half the words, all the facts",
-      scenario: `A colleague wrote this note for the manager of a small data centre. The manager has two minutes to read it before a meeting.
+      scenario: `A colleague wrote this note for the manager of a small data center. The manager has two minutes to read it before a meeting.
 
 *"I would like to inform you that in the past period of time there was a problem that happened in the server room which is related to the temperature. It was noticed by us that the temperature was increased and it reached to 31 degrees on 9 July in the afternoon at 14:00, whereas it is well known that the normal temperature is 22 degrees. After making an investigation of the reason, it was found that one of the two air conditioners was stopped because its filter was very dirty. The filter was cleaned by Firas and after two hours the temperature became normal again. No servers were stopped and this is a good thing. In order to avoid the repetition of this problem in the future, it is suggested that the filters should be cleaned every month and also the buying of a sensor that sends an alarm message, and its price is about 45 dollars. We need your approval for the sensor."*
 
@@ -436,7 +436,7 @@ To prevent this problem, we will also clean both filters every month.
 
 **Three changes**
 
-1. I moved the request to the start, because the manager has two minutes and must make a decision.
+1. I moved the request to the start, because the manager has two minutes and must decide.
 2. I changed "The filter was cleaned by Firas" to "Firas cleaned the filter", which is shorter and shows who did the work.
 3. I removed "this is a good thing" and "it is well known that", because they give the manager no information.`,
     },
@@ -459,7 +459,7 @@ To prevent this problem, we will also clean both filters every month.
       prompt: "In which sentence is the **passive voice** the better choice?",
       options: [
         "The meeting was forgotten by me, and I am sorry about that.",
-        "The road to the data centre was closed because of heavy snow.",
+        "The road to the data center was closed because of heavy snow.",
         "The new version was installed by Dana on all of the lab computers.",
         "The decision was made by our team to change the database.",
       ],
@@ -480,7 +480,7 @@ To prevent this problem, we will also clean both filters every month.
     },
     {
       kind: "mcq",
-      prompt: "You reduce \"In the event that the light is red in colour, make contact with Aya, who is responsible for the server.\" Which result keeps **all** the useful information?",
+      prompt: "You reduce \"In the event that the light is red in color, make contact with Aya, who is responsible for the server.\" Which result keeps **all** the useful information?",
       options: [
         "If the light is red, contact someone.",
         "Contact Aya about the light on the server.",
@@ -488,7 +488,7 @@ To prevent this problem, we will also clean both filters every month.
         "In the event of a red light, make contact with Aya, the responsible person.",
       ],
       answer: 2,
-      explanation: "It replaces \"in the event that\" with \"if\" and \"make contact with\" with \"contact\". The first two lose the person or the condition. The last one stays wordy and loses \"for the server\".",
+      explanation: "It replaces \"in the event that\" with \"if\" and \"make contact with\" with \"contact\". The two shortest versions lose the person or the condition. The version with \"in the event of\" stays wordy and loses \"for the server\".",
     },
     {
       kind: "tf",

@@ -1,11 +1,30 @@
+import type { ReactNode } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
-import { BookMarked, BookOpen, Calculator, CheckCircle2, ClipboardList, Cpu, Grid3x3, Hammer, Trophy } from "lucide-react";
+import {
+  ArrowRight,
+  BookMarked,
+  BookOpen,
+  Calculator,
+  CalendarCheck,
+  CheckCircle2,
+  ClipboardCheck,
+  ClipboardList,
+  Cpu,
+  FileText,
+  Grid3x3,
+  PenLine,
+  Quote,
+  SquareTerminal,
+  Trophy,
+} from "lucide-react";
 import { getCourse } from "../data/courses";
 import { asmLessons } from "../data/asm";
 import { dsLessons } from "../data/ds";
+import { twLessons } from "../data/tw";
+import { unixLessons } from "../data/unix";
 import { lessonProgress, courseProgress, useProgress } from "../lib/progress";
 import { CloMatrix, type CloRow } from "../components/common/CloMatrix";
-import { Badge, Callout, Card, ProgressBar, Tabs } from "../components/common/ui";
+import { Badge, Card, ProgressBar, Tabs } from "../components/common/ui";
 import type { CourseMeta } from "../types/content";
 
 type Tab = "modules" | "clo" | "syllabus";
@@ -112,7 +131,25 @@ interface CardLesson {
   labs: { id: string }[];
 }
 
-function LessonCards({ base, lessons }: { base: string; lessons: CardLesson[] }) {
+const TONES = {
+  indigo: "border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200",
+  amber: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200",
+  emerald: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200",
+  rose: "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200",
+};
+function ToolLinks({ links }: { links: { to: string; label: string; icon: ReactNode; tone: keyof typeof TONES }[] }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {links.map((x) => (
+        <Link key={x.to} to={x.to} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium ${TONES[x.tone]}`}>
+          {x.icon} {x.label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function LessonCards({ base, lessons, labs = "labs", mark = "" }: { base: string; lessons: CardLesson[]; labs?: string; mark?: string }) {
   const { state } = useProgress();
   return lessons.map((l) => {
     const p = lessonProgress(l, state);
@@ -124,6 +161,7 @@ function LessonCards({ base, lessons }: { base: string; lessons: CardLesson[] })
       >
         <div className="flex items-center justify-between">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 font-mono font-bold text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">
+            {mark}
             {l.number}
           </span>
           {p.done === p.total && <CheckCircle2 className="text-emerald-500" size={20} />}
@@ -142,15 +180,13 @@ function LessonCards({ base, lessons }: { base: string; lessons: CardLesson[] })
         <div className="mt-auto pt-4">
           <ProgressBar value={p.done / p.total} />
           <div className="mt-1 text-xs text-slate-500">
-            {p.done}/{p.total} items · {l.labs.length} labs · quiz{state.quizBest[l.id] !== undefined ? ` best ${state.quizBest[l.id]}/20` : ""}
+            {p.done}/{p.total} items · {l.labs.length} {labs} · quiz{state.quizBest[l.id] !== undefined ? ` best ${state.quizBest[l.id]}/20` : ""}
           </div>
         </div>
       </Link>
     );
   });
 }
-
-const cloIds = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean).map((x) => `CSLO${x}`);
 
 export default function CoursePage() {
   const { courseId = "" } = useParams();
@@ -161,13 +197,15 @@ export default function CoursePage() {
   const tab = (params.get("tab") as Tab) || "modules";
   const setTab = (t: Tab) => setParams(t === "modules" ? {} : { tab: t }, { replace: true });
 
-  const lessons = course.id === "ds" ? dsLessons : course.id === "asm" ? asmLessons : null;
+  const lessons = { ds: dsLessons, asm: asmLessons, tw: twLessons, unix: unixLessons }[course.id];
   const rows: CloRow[] =
     course.id === "ds"
       ? dsLessons.map((l) => ({ label: `L${l.number}: ${l.title}`, sub: `${l.chapter} · ${l.weeks}`, to: `/ds/lesson/${l.number}`, official: l.clos.official, practiced: l.clos.practiced }))
       : course.id === "asm"
         ? asmLessons.map((l) => ({ label: `M${l.number}: ${l.title}`, sub: l.weeks, to: `/asm/lesson/${l.number}`, official: l.clos.official, practiced: l.clos.practiced }))
-        : course.schedule.filter((s) => s.clos).map((s) => ({ label: `Week ${s.week}: ${s.topic}`, official: cloIds(s.clos) }));
+        : course.id === "tw"
+          ? twLessons.map((l) => ({ label: `M${l.number}: ${l.title}`, sub: l.weeks, to: `/tw/lesson/${l.number}`, official: l.clos.official, practiced: l.clos.practiced }))
+          : unixLessons.map((l) => ({ label: `${l.tag}: ${l.title}`, sub: l.weeks, to: `/unix/lesson/${l.number}`, official: l.clos.official, practiced: l.clos.practiced }));
 
   return (
     <div className="space-y-6">
@@ -181,15 +219,13 @@ export default function CoursePage() {
             {course.activity} · {course.creditHours} credit hour{course.creditHours > 1 ? "s" : ""} · Prerequisite: {course.prerequisite}
           </p>
         </div>
-        {lessons && (
-          <div className="w-64">
+                  <div className="w-64">
             <div className="mb-1 flex justify-between text-sm">
               <span>Course progress</span>
               <span className="font-mono">{Math.round(courseProgress(lessons, state) * 100)}%</span>
             </div>
             <ProgressBar value={courseProgress(lessons, state)} />
           </div>
-        )}
       </header>
 
       <Tabs<Tab>
@@ -220,17 +256,13 @@ export default function CoursePage() {
 
       {tab === "modules" && course.id === "asm" && (
         <>
-          <div className="flex flex-wrap gap-3">
-            {[
-              { to: "/asm/workbench", label: "8086 Workbench", icon: <Cpu size={16} />, cls: "border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200" },
-              { to: "/asm/reference", label: "Instruction & interrupt reference", icon: <BookMarked size={16} />, cls: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200" },
-              { to: "/asm/tools", label: "Converters & tools", icon: <Calculator size={16} />, cls: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200" },
-            ].map((x) => (
-              <Link key={x.to} to={x.to} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium ${x.cls}`}>
-                {x.icon} {x.label}
-              </Link>
-            ))}
-          </div>
+          <ToolLinks
+            links={[
+              { to: "/asm/workbench", label: "8086 Workbench", icon: <Cpu size={16} />, tone: "indigo" },
+              { to: "/asm/reference", label: "Instruction & interrupt reference", icon: <BookMarked size={16} />, tone: "amber" },
+              { to: "/asm/tools", label: "Converters & tools", icon: <Calculator size={16} />, tone: "emerald" },
+            ]}
+          />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             <LessonCards base="/asm" lessons={asmLessons} />
           </div>
@@ -238,37 +270,49 @@ export default function CoursePage() {
         </>
       )}
 
-      {tab === "modules" && course.status !== "ready" && (
-        <div className="space-y-4">
-          <Callout tone="info">
-            <div className="flex items-start gap-2">
-              <Hammer size={18} className="mt-0.5 shrink-0" />
-              <span>
-                The interactive Technical Writing studio (rewrite diffs, writing pad, templates, rubrics, drills) is built in Phase 3. The modules below follow the official weekly schedule.
-              </span>
-            </div>
-          </Callout>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {course.schedule.map((s) => (
-              <Card key={s.week} className="flex gap-4 p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 font-mono font-bold dark:bg-slate-800">{s.week}</span>
-                <div>
-                  <div className="font-medium">{s.topic}</div>
-                  <div className="text-sm text-slate-500">
-                    {[s.material, s.assignment && `Assignment: ${s.assignment}`].filter(Boolean).join(" · ")}
-                  </div>
-                  <div className="mt-1 flex gap-1">
-                    {cloIds(s.clos).map((c) => (
-                      <Badge key={c} tone="indigo">
-                        {c}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </Card>
-            ))}
+      {tab === "modules" && course.id === "tw" && (
+        <>
+          <ToolLinks
+            links={[
+              { to: "/tw/studio", label: "Writing studio", icon: <PenLine size={16} />, tone: "indigo" },
+              { to: "/tw/reference", label: "Phrase bank", icon: <BookMarked size={16} />, tone: "amber" },
+              { to: "/tw/reference?tab=ieee", label: "IEEE reference builder", icon: <Quote size={16} />, tone: "emerald" },
+              { to: "/tw/reference?tab=templates", label: "Templates", icon: <FileText size={16} />, tone: "rose" },
+            ]}
+          />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <LessonCards base="/tw" lessons={twLessons} labs="writing tasks" />
           </div>
-        </div>
+          <p className="text-sm text-slate-500">The numbers follow the weeks of the syllabus. Week 9 is the midterm and week 16 is the final exam.</p>
+        </>
+      )}
+
+      {tab === "modules" && course.id === "unix" && (
+        <>
+          <Link to="/unix/plan" className="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-600 px-6 py-5 text-white shadow-sm hover:opacity-95">
+            <CalendarCheck size={30} className="shrink-0" />
+            <span className="min-w-0 flex-1">
+              <b className="block text-lg">Plan for the final exam</b>
+              <span className="text-sm text-white/90">Labs 8 to 14 are 75% of the final, the midterm material is 25%. Twelve study days, with a list of your weakest topics.</span>
+            </span>
+            <ArrowRight className="shrink-0" />
+          </Link>
+          <ToolLinks
+            links={[
+              { to: "/unix/terminal", label: "Practice terminal", icon: <SquareTerminal size={16} />, tone: "indigo" },
+              { to: "/unix/exams", label: "Practice finals and midterm exams", icon: <ClipboardCheck size={16} />, tone: "rose" },
+              { to: "/unix/reference", label: "Command reference", icon: <BookMarked size={16} />, tone: "amber" },
+            ]}
+          />
+          <h2 className="text-xl font-semibold">Final material: Labs 8 to 14</h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <LessonCards base="/unix" lessons={unixLessons.filter((l) => l.part === "final")} labs="lab tasks" />
+          </div>
+          <h2 className="text-xl font-semibold">Short review of the midterm material</h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <LessonCards base="/unix" lessons={unixLessons.filter((l) => l.part === "midterm")} labs="lab task" mark="R" />
+          </div>
+        </>
       )}
 
       {tab === "clo" && (

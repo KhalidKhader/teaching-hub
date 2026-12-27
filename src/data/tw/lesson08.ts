@@ -370,8 +370,8 @@ When a car passes the exit sensor, the controller adds 1 instead, and steps 3 an
   check: {
     question: "Two students describe the same network. Lina's partner draws it correctly at the first attempt. Omar's partner asks four questions first. What do the four questions tell Omar?",
     options: [
-      "His partner has weak knowledge of networks",
-      "His text is too short and needs more adjectives",
+      "The partner has weak knowledge of networks",
+      "The text is too short and needs more adjectives",
       "Four facts that the reader needs are missing or unclear",
       "The network is too complex to describe in words",
     ],

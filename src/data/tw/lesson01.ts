@@ -12,7 +12,7 @@ const lesson: TwLesson = {
     "Describe the **reader** of a document: what they know, what they need, and what they will do next.",
     "State the **purpose** of a document in one sentence before you write it.",
     "Choose the right **type of document** for a common situation in an IT job.",
-    "Recognise claims that are exaggerated, unmeasured or misleading, and correct them.",
+    "Recognize claims that are exaggerated, unmeasured or misleading, and correct them.",
   ],
   concepts: [
     {
@@ -96,7 +96,7 @@ The strong purpose tells you what to include (the steps, the type of toner) and 
 | Document | Usual reader | Question it answers |
 | --- | --- | --- |
 | Email | a colleague or client | What do you need from me? |
-| Memo | people in your organisation | What is changing for us? |
+| Memo | people in your organization | What is changing for us? |
 | README | a developer | How do I run this? |
 | Bug report | the developer who will fix it | How do I see the problem? |
 | User guide | a user | How do I do this task? |
@@ -144,7 +144,7 @@ Form:       one printed page next to the server`,
       {
         reader: "A developer on the same team",
         needs: "The exact change, so they can review it and use the same idea in other queries.",
-        text: "I added a composite index on enrollments (student_id, semester). The \"My courses\" query no longer scans the whole table, and its time fell from 6.2 s to 40 ms on the production data. If you filter by semester only, this index will not help you: student_id must be in the condition.",
+        text: "I added a composite index on enrollments (student_id, semester). The \"My courses\" query no longer scans the whole table, and its time fell from 6.2 s to 40 ms on the production data. If you filter by semester only, this index will not help you much: student_id should be in the condition too.",
       },
       {
         reader: "The database administrator",
@@ -187,12 +187,12 @@ Form:       one printed page next to the server`,
       title: "From advertisement to facts for a decision",
       context: "A support engineer recommends a backup program to the owner of a small clinic, who must decide this week. The product name is fictional.",
       weak: "SafeCopy is the best backup solution in the market! It is super fast and 100% secure, and it will protect all your files forever. The price is very cheap. You will not regret it!",
-      strong: "I recommend SafeCopy for the clinic's three computers. It copies changed files to an encrypted external disk every night at 22:00. In my test on one computer, the first backup of 80 GB took 55 minutes and later backups took under 5 minutes. The licence costs $60 per year for three computers. SafeCopy does not protect files that change after the nightly backup, so up to one day of work can be lost.",
+      strong: "I recommend SafeCopy for the clinic's three computers. It copies changed files to an encrypted external disk every night at 22:00. In my test on one computer, the first backup of 80 GB took 55 minutes and later backups took under 5 minutes. The license costs $60 per year for three computers. SafeCopy does not protect files that change after the nightly backup, so up to one day of work can be lost.",
       edits: [
         { reason: "Evidence", before: "super fast", after: "the first backup of 80 GB took 55 minutes and later backups took under 5 minutes", why: "A measured time can be checked and compared. \"Super fast\" cannot." },
         { reason: "Accuracy", before: "100% secure", after: "encrypted external disk", why: "No system is 100% secure. Name the protection that really exists." },
         { reason: "Accuracy", before: "it will protect all your files forever", after: "SafeCopy does not protect files that change after the nightly backup", why: "An honest limit helps the owner decide and protects you later." },
-        { reason: "Clarity", before: "The price is very cheap.", after: "The licence costs $60 per year for three computers.", why: "The owner decides what is cheap. Your job is to give the price." },
+        { reason: "Clarity", before: "The price is very cheap.", after: "The license costs $60 per year for three computers.", why: "The owner decides what is cheap. Your job is to give the price." },
         { reason: "Audience", before: "the best backup solution in the market!", after: "I recommend SafeCopy for the clinic's three computers.", why: "The owner needs a recommendation for this clinic, not a claim about the whole market." },
       ],
     },
@@ -331,7 +331,7 @@ Still no picture? Call the lab assistant at extension 000.`,
       "Which technologies the ordering system uses, and since when",
     ],
     answer: 1,
-    explanation: "The manager must speak to the client, so they need the **effect** and the **action** first. The function and line number are useful to a developer. The other two sentences help nobody in this meeting.",
+    explanation: "The manager must speak to the client, so they need the **effect** and the **action** first. The function and line number are useful to a developer. General sentences about reliable systems or the technologies in use help nobody in this meeting.",
   },
   labs: [
     {
@@ -339,7 +339,7 @@ Still no picture? Call the lab assistant at extension 000.`,
       title: "One event, two readers",
       scenario: `You work in the IT team of a small public library. Here are the facts:
 
-- On Tuesday, the online catalogue was offline from 09:10 to 11:40.
+- On Tuesday, the online catalog was offline from 09:10 to 11:40.
 - The disk of the database server was full. Old log files had used 180 GB.
 - The team deleted the old log files and started the service again.
 - No data was lost. 14 online book reservations failed and must be made again.
@@ -364,9 +364,9 @@ Write **two short texts** about the same event: one for the library's visitors (
         { text: "Sentences are short and direct, with correct grammar and spelling", points: 2, clo: "CSLO1" },
         { text: "Headings, order and layout make each text easy to scan", points: 2, clo: "CSLO1" },
       ],
-      model: `**For visitors: the online catalogue is working again**
+      model: `**For visitors: the online catalog is working again**
 
-You can search the catalogue and reserve books as usual. The catalogue was offline on Tuesday from 09:10 to 11:40 because of a technical fault.
+You can search the catalog and reserve books as usual. The catalog was offline on Tuesday from 09:10 to 11:40 because of a technical fault.
 
 **Did you reserve a book on Tuesday morning?** Fourteen reservations did not go through. Please open "My reservations" and check that your book is in the list. If it is missing, reserve it again or ask at the front desk.
 
@@ -374,7 +374,7 @@ Your account and your other reservations were not affected. We are sorry for the
 
 **For the next technician: full disk on the database server**
 
-The catalogue was down on Tuesday from 09:10 to 11:40 because the disk of the database server was full. Old log files had used 180 GB.
+The catalog was down on Tuesday from 09:10 to 11:40 because the disk of the database server was full. Old log files had used 180 GB.
 
 - **Fix:** we deleted the old log files and started the service again.
 - **Damage:** no data was lost, but 14 reservations failed. Visitors have been asked to repeat them.
@@ -476,7 +476,7 @@ Questions: Yousef Hamdan, yousef@example.com`,
         "You cannot work from home on Friday from 18:00 to 20:00. Save your files before 18:00.",
       ],
       answer: 3,
-      explanation: "It gives the effect, the time and the action in words that everybody knows. The first text is for network engineers, the second is too vague to act on, and the third hides the interruption.",
+      explanation: "It gives the effect, the time and the action in words that everybody knows. The text about the IPsec gateway is for network engineers. \"Some services may possibly be affected\" is too vague to act on. The \"exciting upgrade\" hides the interruption.",
     },
     {
       kind: "mcq",
@@ -488,7 +488,7 @@ Questions: Yousef Hamdan, yousef@example.com`,
         "The app was tested with real users, and the test was a success.",
       ],
       answer: 0,
-      explanation: "It gives the real numbers and says that the test was small. A percentage of \"all users\" claims too much from six people. The last two hide the person who did not finish.",
+      explanation: "It gives the real numbers and says that the test was small. A percentage of \"all users\" claims too much from six people. \"Almost everyone\" and \"a success\" hide the person who did not finish.",
     },
     {
       kind: "tf",

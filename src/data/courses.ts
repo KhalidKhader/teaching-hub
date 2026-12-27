@@ -55,7 +55,6 @@ export const dsCourse: CourseMeta = {
   textbook: "C++ Plus Data Structures, Nell Dale, Chip Weems, Tim Richards",
   reference: "Data Structures Using C++, D. S. Malik",
   accent: "indigo",
-  status: "ready",
 };
 
 export const asmCourse: CourseMeta = {
@@ -102,7 +101,6 @@ export const asmCourse: CourseMeta = {
   textbook: "Lab Manual",
   reference: "8086 Instruction Sheet; BIOS INT documentation",
   accent: "amber",
-  status: "ready",
 };
 
 export const twCourse: CourseMeta = {
@@ -148,10 +146,59 @@ export const twCourse: CourseMeta = {
   textbook: "The Elements of Technical Writing, Blake & Bly (Longman)",
   reference: "Course presentation slides topics 1–8; Senior Project I and II report templates",
   accent: "emerald",
-  status: "phase3",
 };
 
-export const courses: CourseMeta[] = [dsCourse, asmCourse, twCourse];
+export const unixCourse: CourseMeta = {
+  id: "unix",
+  code: "240114340",
+  name: "UNIX Lab",
+  short: "UNIX",
+  faculty: "Faculty of Information Technology",
+  department: "Computer Science Department",
+  activity: "Lab",
+  creditHours: 1,
+  prerequisite: "None",
+  term: "Fall 2026/2027",
+  description: "It is applied the concepts of operating systems under the UNIX environment.",
+  clos: [
+    { id: "CSLO1", verb: "Explain", text: "fundamental concepts of Linux/UNIX, including system structure, shell interaction, file systems, and multiuser operation." },
+    { id: "CSLO2", verb: "Utilize", text: "essential Linux/UNIX command-line tools to navigate directories and manage files and folders effectively." },
+    { id: "CSLO3", verb: "Apply", text: "Linux users, groups, permissions, ownership, SSH access, and basic security practices to practical system administration tasks." },
+    { id: "CSLO4", verb: "Employ", text: "text editors, redirection, pipes, and standard text-processing tools to manipulate files and command output." },
+    { id: "CSLO5", verb: "Create and execute", text: "simple shell scripts using variables, input, conditions, and loops to automate introductory tasks." },
+  ],
+  assessments: [
+    { tool: "Midterm", weight: 30, clos: "1,2,3", week: "9" },
+    { tool: "Final Exam", weight: 40, clos: "2,3,4,5", week: "16" },
+    { tool: "Quiz", weight: 5, clos: "1,2", week: "4" },
+    { tool: "Quiz #2", weight: 10, clos: "2,3" },
+    { tool: "Quiz #3", weight: 10, clos: "4" },
+    { tool: "Assignment", weight: 5, clos: "4,5", week: "12" },
+  ],
+  schedule: [
+    { week: "1", topic: "Introduction to UNIX/Linux and virtual machine setup", clos: "1" },
+    { week: "2", topic: "Linux architecture and operating system basics", clos: "1" },
+    { week: "3", topic: "Command-line basics", clos: "2" },
+    { week: "4", topic: "File system and navigation", assignment: "Quiz", clos: "1,2" },
+    { week: "5", topic: "File and directory management", clos: "2" },
+    { week: "6", topic: "Links and file organization", clos: "2" },
+    { week: "7", topic: "Users, groups, and permissions", clos: "3" },
+    { week: "8", topic: "Permission management and introductory security", clos: "3" },
+    { week: "9", topic: "Midterm exam", clos: "1,2,3" },
+    { week: "10", topic: "Text editors", clos: "4" },
+    { week: "11", topic: "Redirection, pipes, and filters", clos: "4" },
+    { week: "12", topic: "Text processing tools", assignment: "Assignment 1", clos: "4" },
+    { week: "13", topic: "Shell scripting basics", clos: "5" },
+    { week: "14", topic: "Conditions, loops, and simple automation", clos: "5" },
+    { week: "15", topic: "Review and integrated practice", clos: "2,3,4,5" },
+    { week: "16", topic: "Final exam", clos: "2,3,4,5" },
+  ],
+  textbook: "The Linux Command Line, 2nd Edition, William Shotts",
+  reference: "The Shell and Shell Scripting (Carnegie Mellon); How Linux Works, 3rd Edition",
+  accent: "sky",
+};
+
+export const courses: CourseMeta[] = [dsCourse, asmCourse, twCourse, unixCourse];
 
 export function getCourse(id: string): CourseMeta | undefined {
   return courses.find((c) => c.id === id);

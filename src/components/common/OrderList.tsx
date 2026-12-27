@@ -24,9 +24,10 @@ export function OrderList(props: { items: string[]; order: number[]; onChange: (
                   key={step}
                   type="button"
                   aria-label={`Move item ${i + 1} ${step < 0 ? "up" : "down"}`}
-                  disabled={props.disabled || !(i + step in order)}
-                  onClick={() => props.onChange(moveItem(order, i, step))}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-100 disabled:opacity-30 dark:border-slate-700 dark:hover:bg-slate-800"
+                  disabled={props.disabled}
+                  aria-disabled={!(i + step in order)} // stays focusable, so the keyboard keeps its place
+                  onClick={() => i + step in order && props.onChange(moveItem(order, i, step))}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-100 disabled:opacity-30 aria-disabled:opacity-30 dark:border-slate-700 dark:hover:bg-slate-800"
                 >
                   {step < 0 ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
                 </button>

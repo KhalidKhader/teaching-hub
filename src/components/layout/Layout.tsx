@@ -4,7 +4,9 @@ import {
   BookMarked,
   BookOpen,
   Calculator,
+  CalendarCheck,
   CheckCircle2,
+  ClipboardCheck,
   Code2,
   Cpu,
   Eye,
@@ -14,7 +16,10 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  PenLine,
   Presentation,
+  Quote,
+  SquareTerminal,
   Sun,
   Trophy,
   Type,
@@ -25,10 +30,13 @@ import { GlobalSearch } from "../common/GlobalSearch";
 import { courses, getCourse, instructor } from "../../data/courses";
 import { asmLessons } from "../../data/asm";
 import { dsLessons } from "../../data/ds";
+import { twLessons } from "../../data/tw";
+import { unixLessons } from "../../data/unix";
 import { useNarrow } from "../../hooks/useNarrow";
 import { lessonProgress, useProgress } from "../../lib/progress";
 
 const InstructionDrawer = lazy(() => import("../asm/InstructionDrawer"));
+const CommandDrawer = lazy(() => import("../unix/CommandDrawer"));
 
 function IconButton(props: { onClick: () => void; title: string; active?: boolean; disabled?: boolean; children: ReactNode; label?: string }) {
   return (
@@ -82,7 +90,7 @@ function TopBar({ courseId, sidebarOpen, onToggleSidebar, onSheet }: { courseId?
         </div>
         <div className="flex shrink-0 items-center sm:gap-1">
           {onSheet && (
-            <IconButton onClick={onSheet} title="8086 instruction sheet" label="Instructions">
+            <IconButton onClick={onSheet} title={courseId === "asm" ? "8086 instruction sheet" : "Command reference"} label={courseId === "asm" ? "Instructions" : "Commands"}>
               <BookMarked size={18} />
             </IconButton>
           )}
@@ -130,13 +138,20 @@ function SideLink({ to, children, end }: { to: string; children: ReactNode; end?
   );
 }
 
-function LessonLinks({ base, lessons }: { base: string; lessons: { id: string; number: number; title: string; labs: { id: string }[] }[] }) {
+function SideHead({ children }: { children: ReactNode }) {
+  return <div className="px-3 pt-4 pb-1 text-xs font-semibold tracking-wide text-slate-400 uppercase">{children}</div>;
+}
+
+function LessonLinks({ base, lessons, mark = "" }: { base: string; mark?: string; lessons: { id: string; number: number; title: string; labs: { id: string }[] }[] }) {
   const { state } = useProgress();
   return lessons.map((l) => {
     const p = lessonProgress(l, state);
     return (
       <SideLink key={l.id} to={`${base}/lesson/${l.number}`}>
-        <span className="w-5 shrink-0 text-right font-mono text-xs text-slate-400">{l.number}</span>
+        <span className="w-5 shrink-0 text-right font-mono text-xs text-slate-400">
+          {mark}
+          {l.number}
+        </span>
         <span className="min-w-0 flex-1 truncate">{l.title}</span>
         {p.done === p.total ? (
           <CheckCircle2 size={15} className="shrink-0 text-emerald-500" />
@@ -172,7 +187,7 @@ function Sidebar({ courseId, drawer }: { courseId: string; drawer: boolean }) {
             <SideLink to="/ds/leetcode">
               <Trophy size={16} /> LeetCode Practice
             </SideLink>
-            <div className="px-3 pt-4 pb-1 text-xs font-semibold tracking-wide text-slate-400 uppercase">Lessons</div>
+            <SideHead>Lessons</SideHead>
             <LessonLinks base="/ds" lessons={dsLessons} />
           </>
         )}
@@ -187,19 +202,40 @@ function Sidebar({ courseId, drawer }: { courseId: string; drawer: boolean }) {
             <SideLink to="/asm/tools">
               <Calculator size={16} /> Converters & tools
             </SideLink>
-            <div className="px-3 pt-4 pb-1 text-xs font-semibold tracking-wide text-slate-400 uppercase">Modules</div>
+            <SideHead>Modules</SideHead>
             <LessonLinks base="/asm" lessons={asmLessons} />
           </>
         )}
-        {course.status !== "ready" && (
+        {courseId === "tw" && (
           <>
-            <div className="px-3 pt-4 pb-1 text-xs font-semibold tracking-wide text-slate-400 uppercase">Weekly schedule</div>
-            {course.schedule.map((w) => (
-              <div key={w.week} className="flex gap-2 px-3 py-1 text-sm text-slate-600 dark:text-slate-400">
-                <span className="w-5 shrink-0 text-right font-mono text-xs">{w.week}</span>
-                <span>{w.topic}</span>
-              </div>
-            ))}
+            <SideLink to="/tw/studio">
+              <PenLine size={16} /> Writing studio
+            </SideLink>
+            <SideLink to="/tw/reference">
+              <Quote size={16} /> Phrases, IEEE & templates
+            </SideLink>
+            <SideHead>Modules by week</SideHead>
+            <LessonLinks base="/tw" lessons={twLessons} />
+          </>
+        )}
+        {courseId === "unix" && (
+          <>
+            <SideLink to="/unix/plan">
+              <CalendarCheck size={16} /> Plan for the final
+            </SideLink>
+            <SideLink to="/unix/terminal">
+              <SquareTerminal size={16} /> Practice terminal
+            </SideLink>
+            <SideLink to="/unix/exams">
+              <ClipboardCheck size={16} /> Exam practice
+            </SideLink>
+            <SideLink to="/unix/reference">
+              <BookMarked size={16} /> Command reference
+            </SideLink>
+            <SideHead>Labs · 75% of the final</SideHead>
+            <LessonLinks base="/unix" lessons={unixLessons.filter((l) => l.part === "final")} />
+            <SideHead>Midterm review · 25%</SideHead>
+            <LessonLinks base="/unix" lessons={unixLessons.filter((l) => l.part === "midterm")} mark="R" />
           </>
         )}
       </nav>
@@ -256,7 +292,7 @@ export function Layout({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("asm-sheet", open);
   }, []);
   useEffect(() => {
-    if (courseId !== "asm") setSheet(false);
+    setSheet(false);
   }, [courseId]);
 
   const sidebarOpen = narrow ? drawerOpen : s.sidebarOpen;
@@ -266,7 +302,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <TopBar
         courseId={inCourse ? courseId : undefined}
         sidebarOpen={sidebarOpen}
-        onSheet={courseId === "asm" ? () => setSheet(!sheet) : undefined}
+        onSheet={courseId === "asm" || courseId === "unix" ? () => setSheet(!sheet) : undefined}
         onToggleSidebar={() => (narrow ? setDrawerOpen(!drawerOpen) : s.set({ sidebarOpen: !s.sidebarOpen }))}
       />
       <div className="flex">
@@ -280,11 +316,11 @@ export function Layout({ children }: { children: ReactNode }) {
       </div>
       {sheet && (
         <Suspense fallback={null}>
-          <InstructionDrawer onClose={closeSheet} />
+          {courseId === "unix" ? <CommandDrawer onClose={closeSheet} /> : <InstructionDrawer onClose={closeSheet} />}
         </Suspense>
       )}
       <footer className="no-print border-t border-slate-200 px-6 py-4 text-center text-xs text-slate-400 dark:border-slate-800">
-        {instructor.name} · {instructor.department} · {instructor.faculty} · {instructor.university} · {instructor.term}
+        {instructor.name} · {instructor.department} · {instructor.faculty} · {instructor.university} · {(courseId && getCourse(courseId)?.term) || instructor.term}
       </footer>
     </div>
   );

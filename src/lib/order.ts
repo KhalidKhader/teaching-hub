@@ -16,8 +16,8 @@ export function shuffledOrder(items: string[]): number[] {
 }
 
 /** Moves the item at `from` one place up (-1) or down (+1). */
-export function moveItem(order: number[], from: number, step: -1 | 1): number[] {
-  const next = [...order];
+export function moveItem<T>(list: T[], from: number, step: -1 | 1): T[] {
+  const next = [...list];
   [next[from], next[from + step]] = [next[from + step], next[from]];
   return next;
 }

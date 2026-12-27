@@ -15,7 +15,7 @@ function inline(text: string, keyBase = ""): ReactNode[] {
     const key = `${keyBase}-${k++}`;
     if (t.startsWith("`"))
       out.push(
-        <code key={key} className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.88em] break-words text-rose-700 dark:bg-slate-800 dark:text-rose-300">
+        <code key={key} className={`rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.88em] text-rose-700 dark:bg-slate-800 dark:text-rose-300 ${t.length <= 16 ? "whitespace-nowrap" : "break-words"}`}>
           {t.slice(1, -1)}
         </code>,
       );
@@ -51,9 +51,10 @@ function parse(src: string): Block[] {
       continue;
     }
     if (line.trim().startsWith("|")) {
+      // `\|` is a pipe inside a cell.
       const rows: string[][] = [];
       while (i < lines.length && lines[i].trim().startsWith("|")) {
-        const cells = lines[i].trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        const cells = lines[i].trim().replace(/\\\|/g, "\0").replace(/^\||\|$/g, "").split("|").map((c) => c.trim().replaceAll("\0", "|"));
         if (!cells.every((c) => /^:?-{3,}:?$/.test(c))) rows.push(cells);
         i++;
       }

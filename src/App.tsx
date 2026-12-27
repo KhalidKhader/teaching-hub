@@ -16,6 +16,14 @@ const AsmLessonPage = lazy(() => import("./pages/AsmLessonPage"));
 const AsmWorkbenchPage = lazy(() => import("./pages/AsmWorkbenchPage"));
 const AsmReferencePage = lazy(() => import("./pages/AsmReferencePage"));
 const AsmToolsPage = lazy(() => import("./pages/AsmToolsPage"));
+const TwLessonPage = lazy(() => import("./pages/TwLessonPage"));
+const TwStudioPage = lazy(() => import("./pages/TwStudioPage"));
+const TwReferencePage = lazy(() => import("./pages/TwReferencePage"));
+const UnixLessonPage = lazy(() => import("./pages/UnixLessonPage"));
+const UnixTerminalPage = lazy(() => import("./pages/UnixTerminalPage"));
+const UnixExamsPage = lazy(() => import("./pages/UnixExamsPage"));
+const UnixReferencePage = lazy(() => import("./pages/UnixReferencePage"));
+const UnixPlanPage = lazy(() => import("./pages/UnixPlanPage"));
 
 function Fallback() {
   return (
@@ -40,6 +48,15 @@ export default function App() {
               <Route path="/asm/workbench" element={<AsmWorkbenchPage />} />
               <Route path="/asm/reference" element={<AsmReferencePage />} />
               <Route path="/asm/tools" element={<AsmToolsPage />} />
+              <Route path="/tw/lesson/:n" element={<TwLessonPage />} />
+              <Route path="/tw/studio" element={<TwStudioPage />} />
+              <Route path="/tw/reference" element={<TwReferencePage />} />
+              <Route path="/unix/lesson/:n" element={<UnixLessonPage />} />
+              <Route path="/unix/terminal" element={<UnixTerminalPage />} />
+              <Route path="/unix/exams" element={<UnixExamsPage />} />
+              <Route path="/unix/exams/:id" element={<UnixExamsPage />} />
+              <Route path="/unix/reference" element={<UnixReferencePage />} />
+              <Route path="/unix/plan" element={<UnixPlanPage />} />
               <Route path="/:courseId" element={<CoursePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

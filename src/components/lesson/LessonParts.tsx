@@ -9,6 +9,8 @@ import { useLectureKeys } from "../../hooks/useLectureKeys";
 import { InlineMd, Markdown } from "../common/Markdown";
 import { CodeBlock } from "../common/CodeBlock";
 import { Badge, Callout, Card } from "../common/ui";
+import { parseTranscript } from "../../lib/shell/transcript";
+import { Transcript } from "../unix/Ansi";
 import { QuickCheck } from "../QuizPanel";
 import { LectureModeBar, type LectureStepMeta } from "../layout/LectureModeBar";
 
@@ -27,7 +29,7 @@ export function ConceptCardView({ card, big = false, index, lang = "python" }: {
       </div>
       <div className={big && card.code ? "grid grid-cols-1 gap-6 xl:grid-cols-2" : "space-y-4"}>
         <Markdown text={card.body} className={big ? "text-xl" : ""} />
-        {card.code && <CodeBlock code={card.code} lang={card.lang ?? lang} />}
+        {card.code && (lang === "bash" && card.lang === "text" && parseTranscript(card.code) ? <Transcript code={card.code} /> : <CodeBlock code={card.code} lang={card.lang ?? lang} />)}
       </div>
       {card.callout && (
         <div className="mt-4">
@@ -121,12 +123,14 @@ export function LectureView({ steps }: { steps: Step[] }) {
   );
 }
 
-export function LessonHeader(props: { lesson: Basics; course: string; base: string; prefix: string; meta: string; numbers: number[] }) {
+export function LessonHeader(props: { lesson: Basics; course: string; base: string; prefix: string; meta: string; numbers: number[]; /** Name of a module when it is not prefix + number. */ name?: (n: number) => string }) {
   const { lesson, base, prefix } = props;
   const { state, setReviewed } = useProgress();
   const p = lessonProgress(lesson, state);
-  const prev = props.numbers.includes(lesson.number - 1) ? lesson.number - 1 : null;
-  const next = props.numbers.includes(lesson.number + 1) ? lesson.number + 1 : null;
+  const at = props.numbers.indexOf(lesson.number);
+  const prev = props.numbers[at - 1];
+  const next = props.numbers[at + 1];
+  const name = props.name ?? ((n: number) => `${prefix}${n}`);
   const nav = "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800";
   return (
     <header className="space-y-3">
@@ -141,8 +145,8 @@ export function LessonHeader(props: { lesson: Basics; course: string; base: stri
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-bold tracking-tight">
             <span className="text-indigo-600 dark:text-indigo-400">
-              {prefix}
-              {lesson.number}.
+              {name(lesson.number)}
+              {props.name ? ":" : "."}
             </span>{" "}
             {lesson.title}
           </h1>
@@ -167,16 +171,14 @@ export function LessonHeader(props: { lesson: Basics; course: string; base: stri
             </span>
           </label>
           <div className="flex gap-2">
-            {prev && (
+            {prev !== undefined && (
               <Link to={`${base}/lesson/${prev}`} className={nav}>
-                <ChevronLeft size={15} /> {prefix}
-                {prev}
+                <ChevronLeft size={15} /> {name(prev)}
               </Link>
             )}
-            {next && (
+            {next !== undefined && (
               <Link to={`${base}/lesson/${next}`} className={nav}>
-                {prefix}
-                {next} <ChevronRight size={15} />
+                {name(next)} <ChevronRight size={15} />
               </Link>
             )}
           </div>

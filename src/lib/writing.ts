@@ -22,7 +22,7 @@ export interface Analysis {
   sentences: number;
   /** Average words per sentence. */
   average: number;
-  /** Words in each paragraph of running text. */
+  /** Words in each paragraph of running text (lists are left out). */
   paragraphs: number[];
   flags: Flag[];
 }
@@ -69,7 +69,7 @@ function units(text: string): (Range & { bullet: boolean; paragraph: number })[]
     const start = pos;
     const end = pos + line.length;
     pos = end + 1;
-    if (!line.trim() || /^\s*(?:\||```|-{3,}\s*$|#{1,6}\s)/.test(line)) {
+    if (!line.trim() || /^\s*(?:\||```|-{3,}\s*$|#{1,6}\s|\[\d+\]\s)/.test(line)) {
       if (!line.trim()) paragraph++;
       open = false;
       continue;
@@ -85,10 +85,11 @@ function units(text: string): (Range & { bullet: boolean; paragraph: number })[]
 
 export interface Sentence extends Range {
   words: number;
+  bullet: boolean;
   paragraph: number;
 }
 
-/** Real sentences only: headings, greetings, sign-offs and "Subject:" lines are left out. */
+/** Real sentences only: headings, greetings, sign-offs, tables, references and "Subject:" lines are left out. */
 export function splitSentences(text: string): Sentence[] {
   const out: Sentence[] = [];
   for (const u of units(text)) {
@@ -100,7 +101,7 @@ export function splitSentences(text: string): Sentence[] {
       const start = u.start + from + (raw.length - raw.trimStart().length);
       const words = countWords(raw);
       const counts = ended ? words > 0 : !label && (u.bullet ? words > 2 : words > 8 || (words > 3 && /:\s*$/.test(raw)));
-      if (counts) out.push({ start, end: start + raw.trim().length, words, paragraph: u.paragraph });
+      if (counts) out.push({ start, end: start + raw.trim().length, words, bullet: u.bullet, paragraph: u.paragraph });
       from = to;
     };
     for (const m of unit.matchAll(/[.!?…]+[*_"'”’)\]]*(?=\s|$)/g)) {
@@ -115,10 +116,13 @@ export function splitSentences(text: string): Sentence[] {
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const phraseSource = (p: string) => escape(p).replace(/ /g, "\\s+").replace(/'/g, "['’]");
-const whole = (source: string, flags = "giu") => new RegExp(`(?<![\\p{L}\\p{N}'’_-])(?:${source})(?![\\p{L}\\p{N}_-]|['’]\\p{L})`, flags);
+const whole = (source: string) => new RegExp(`(?<![\\p{L}\\p{N}'’_-])(?:${source})(?![\\p{L}\\p{N}_-]|['’]\\p{L})`, "giu");
 
-/** Finds a word or phrase, ignoring case and line breaks inside it. */
-export const hasPhrase = (text: string, phrase: string) => whole(phraseSource(phrase), "iu").test(text);
+/** Finds a phrase from the start of a word: "thing" also finds "things", but "prove" does not find "improve". */
+export function hasPhrase(text: string, phrase: string): boolean {
+  const p = phrase.trim();
+  return new RegExp(`${/^[\p{L}\p{N}]/u.test(p) ? "(?<![\\p{L}\\p{N}])" : ""}${phraseSource(p)}`, "iu").test(text);
+}
 
 const key = (s: string) => s.toLowerCase().replace(/\s+/g, " ").replace(/’/g, "'");
 type Entry = Pick<Flag, "kind" | "note" | "fix">;
@@ -188,12 +192,12 @@ export function analyze(text: string): Analysis {
     add(e.kind, m.index, m.index + m[0].length, e.note, e.fix && upper ? e.fix[0].toUpperCase() + e.fix.slice(1) : e.fix);
   }
   for (const m of plain.matchAll(PASSIVE)) {
-    if (isPassive(m[1], !!m[2], !!m[3])) add("passive", m.index, m.index + m[0].length, "Possible passive. If the doer matters, make it the subject.");
+    if (isPassive(m[1], !!m[2], !!m[3])) add("passive", m.index, m.index + m[0].length, "If the doer matters, make it the subject.");
   }
   for (const s of sentences) if (s.words > LONG_SENTENCE) add("long", s.start, s.end, `${s.words} words. Consider two sentences.`);
 
   const paragraphs = new Map<number, number>();
-  for (const s of sentences) paragraphs.set(s.paragraph, (paragraphs.get(s.paragraph) ?? 0) + s.words);
+  for (const s of sentences) if (!s.bullet) paragraphs.set(s.paragraph, (paragraphs.get(s.paragraph) ?? 0) + s.words);
   const total = sentences.reduce((n, s) => n + s.words, 0);
   return {
     words: countWords(text),

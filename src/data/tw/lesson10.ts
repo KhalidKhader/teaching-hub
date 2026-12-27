@@ -216,7 +216,7 @@ This order also cures the empty page: you start with facts, not with a beautiful
 We recommend SSDs for the other 15 computers. They cost 1,800 shekels in total and can be installed in one day, before the summer semester.`,
       edits: [
         { reason: "Audience", before: "In this report we will talk about", after: "The 20 computers in Lab 3 need 94 seconds on average to start", why: "The supervisor needs the problem, not an announcement. The first sentence now contains a fact." },
-        { reason: "Conciseness", before: "First we will explain what is SSD and the history of it", after: "a solid-state drive (SSD)", why: "A summary does not list the chapters. Six words are enough to introduce the term." },
+        { reason: "Conciseness", before: "First we will explain what is SSD and the history of it", after: "a solid-state drive (SSD)", why: "A summary does not list the chapters. Four words are enough to introduce the term." },
         { reason: "Evidence", before: "the results of the experiment", after: "The average fell to 21 seconds.", why: "The summary gives the result itself. It does not say that a result exists." },
         { reason: "Structure", before: "in the end we will give the conclusion and the recommendations", after: "We recommend SSDs for the other 15 computers.", why: "Many readers stop after this page, so the recommendation must be here, with its cost." },
         { reason: "Grammar", before: "we thank everyone helped us", after: "can be installed in one day", why: "The clause needs *who*: *everyone who helped us*. Thanks do not belong in a summary, so the space is used for a useful fact." },
@@ -560,7 +560,7 @@ We would like to show you a drawing of the main screen in a 20-minute meeting. C
         "Buy a second battery before the winter.",
       ],
       answer: 1,
-      explanation: "It states what was measured. The first sentence is a conclusion, the third an explanation (discussion), and the last a recommendation.",
+      explanation: "It states what was measured. *Good choice* is a conclusion, *probably lost capacity* is an explanation (discussion), and *Buy a second battery* is a recommendation.",
     },
     {
       kind: "mcq",

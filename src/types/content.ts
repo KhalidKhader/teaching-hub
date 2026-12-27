@@ -72,6 +72,11 @@ export interface ConceptCard {
   /** Assembly only: the code is an excerpt that does not assemble on its own. */
   fragment?: boolean;
   callout?: Callout;
+  /**
+   * UNIX only: Bash that prepares the files of a transcript. A "text" code block
+   * with "$ command" lines is a transcript; verify-unix.ts runs it and compares.
+   */
+  setup?: string;
 }
 
 export type VisualizerKey =
@@ -437,7 +442,7 @@ export interface UnixLab {
 }
 
 export interface UnixLesson {
-  id: string; // "unix-08"
+  id: string; // "unix-08", reviews "unix-r1"
   number: number; // lab number in the course manual; reviews use 1-4
   tag: string; // "Lab 8" or "Review 1"
   part: "final" | "midterm";

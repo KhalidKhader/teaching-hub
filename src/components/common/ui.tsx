@@ -19,7 +19,7 @@ export function Callout({ tone, text, children }: Partial<CalloutT> & { children
 }
 
 export function ProgressBar({ value, accent = "indigo", className = "" }: { value: number; accent?: string; className?: string }) {
-  const color = { indigo: "bg-indigo-500", amber: "bg-amber-500", emerald: "bg-emerald-500" }[accent] ?? "bg-indigo-500";
+  const color = { indigo: "bg-indigo-500", amber: "bg-amber-500", emerald: "bg-emerald-500", sky: "bg-sky-500" }[accent] ?? "bg-indigo-500";
   return (
     <div className={`h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800 ${className}`}>
       <div className={`h-full rounded-full ${color} transition-all duration-500`} style={{ width: `${Math.round(value * 100)}%` }} />

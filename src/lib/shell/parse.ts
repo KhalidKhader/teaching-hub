@@ -39,6 +39,7 @@ export type Command = Base &
     | { t: "simple"; assigns: Assign[]; words: Word[]; text: string }
     | { t: "if"; branches: { test: List; body: List }[]; otherwise?: List }
     | { t: "for"; name: string; words: Word[] | null; body: List }
+    | { t: "select"; name: string; words: Word[] | null; body: List }
     | { t: "cfor"; init: Word; test: Word; step: Word; body: List }
     | { t: "while"; until: boolean; test: List; body: List }
     | { t: "case"; word: Word; items: { patterns: Word[]; body: List; end: string }[] }
@@ -73,7 +74,7 @@ export class SyntaxErr extends Error {
   }
 }
 
-const RESERVED = new Set(["if", "then", "else", "elif", "fi", "for", "while", "until", "do", "done", "case", "esac", "in", "function", "{", "}", "!", "[[", "]]"]);
+const RESERVED = new Set(["if", "then", "else", "elif", "fi", "for", "select", "while", "until", "do", "done", "case", "esac", "in", "function", "{", "}", "!", "[[", "]]"]);
 const META = " \t\n|&;()<>";
 
 export class Parser {
@@ -322,6 +323,7 @@ export class Parser {
       return finish({ ...base, t: "while", until, test, body });
     }
     if (this.takeWord("for")) return finish(this.forLoop(base));
+    if (this.takeWord("select")) return finish({ ...this.forLoop(base), t: "select" } as Command);
     if (this.takeWord("case")) {
       this.space();
       const word = this.word();
@@ -597,7 +599,7 @@ export class Parser {
     const parts: Part[] = [];
     while (this.src[this.i] !== close) {
       if (this.i >= this.src.length) this.fail();
-      this.piece(parts, close);
+      this.piece(parts);
     }
     const text = this.src.slice(start, this.i);
     this.i++;
@@ -605,7 +607,7 @@ export class Parser {
   }
 
   /** One unit of a word: a quote, an expansion or a character. */
-  private piece(parts: Part[], stop = "") {
+  private piece(parts: Part[]) {
     const s = this.src;
     const c = s[this.i];
     const lit = (v: string) => {
@@ -622,8 +624,9 @@ export class Parser {
       this.i = e + 1;
     } else if (c === '"') {
       this.i++;
+      const from = this.line;
       const inner = this.dqParts(false, '"');
-      if (s[this.i] !== '"') throw new SyntaxErr("unexpected EOF while looking for matching `\"'", this.line, true);
+      if (s[this.i] !== '"') throw new SyntaxErr("unexpected EOF while looking for matching `\"'", from, true);
       this.i++;
       parts.push({ t: "dq", parts: inner });
     } else if (c === "\\") {
@@ -658,7 +661,6 @@ export class Parser {
       lit(c);
       this.i++;
     }
-    void stop;
   }
 
   word(): Word {

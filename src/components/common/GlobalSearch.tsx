@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { search } from "../../lib/searchIndex";
 
@@ -11,6 +11,10 @@ const KIND_TONE: Record<string, string> = {
   LeetCode: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300",
   Instruction: "bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300",
   Interrupt: "bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300",
+  Command: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300",
+  Drill: "bg-lime-100 text-lime-800 dark:bg-lime-900/50 dark:text-lime-300",
+  Exam: "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300",
+  Template: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300",
   Tool: "bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300",
   Term: "bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300",
   Syllabus: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
@@ -22,7 +26,8 @@ export function GlobalSearch({ large = false }: { large?: boolean }) {
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
-  const results = useMemo(() => search(q), [q]);
+  const course = useLocation().pathname.split("/")[1];
+  const results = useMemo(() => search(q, 12, course), [q, course]);
 
   useEffect(() => {
     if (large) return;
